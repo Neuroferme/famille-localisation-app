@@ -59,7 +59,7 @@
       afficherMessage("Ce lien n'est pas valide.");
     } else {
       firebase.auth().signInAnonymously().catch(function () {
-        afficherMessage("Impossible de se connecter. Reessaie dans un instant.");
+        afficherMessage("Impossible de se connecter. Réessaie dans un instant.");
       });
 
       let carte = null;
@@ -77,11 +77,11 @@
             return;
           }
           if (donnees.actif === false) {
-            afficherMessage("Ce partage a ete desactive par la personne qui l'a envoye.");
+            afficherMessage("Ce partage a été désactivé par la personne qui l'a envoyé.");
             return;
           }
           if (typeof donnees.lat !== "number" || typeof donnees.lng !== "number") {
-            afficherMessage("En attente de la premiere position...");
+            afficherMessage("En attente de la première position...");
             return;
           }
 
@@ -102,7 +102,7 @@
             carte.setView([donnees.lat, donnees.lng]);
           }
         }, function () {
-          afficherMessage("Impossible d'afficher la position (acces refuse).");
+          afficherMessage("Impossible d'afficher la position (accès refusé).");
         });
       });
     }
