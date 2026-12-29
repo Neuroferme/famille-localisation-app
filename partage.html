@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partage de position</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: #F3F7F5; }
+  #entete { background: linear-gradient(135deg, #0E6F57, #1B8F6E); color: #fff; padding: 16px 20px; }
+  #entete h1 { margin: 0; font-size: 18px; }
+  #entete p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+  #carte { position: absolute; top: 72px; left: 0; right: 0; bottom: 0; }
+  #message {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 30px; box-sizing: border-box;
+    font-size: 16px; color: #122621;
+  }
+  #message.cache { display: none; }
+  #carte.cache { display: none; }
+</style>
+</head>
+<body>
+  <div id="entete">
+    <h1 id="titre">Partage de position</h1>
+    <p id="sousTitre">Chargement...</p>
+  </div>
+  <div id="carte" class="cache"></div>
+  <div id="message">Chargement du lien...</div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDaykS_X9UtF19SCU0f5fnc0spWS0_hR1g",
+      authDomain: "famillelocalisation-9597c.firebaseapp.com",
+      databaseURL: "https://famillelocalisation-9597c-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "famillelocalisation-9597c"
+    };
+    firebase.initializeApp(firebaseConfig);
+
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("id");
+
+    const elMessage = document.getElementById("message");
+    const elCarte = document.getElementById("carte");
+    const elSousTitre = document.getElementById("sousTitre");
+
+    function afficherMessage(texte) {
+      elMessage.textContent = texte;
+      elMessage.classList.remove("cache");
+      elCarte.classList.add("cache");
+    }
+
+    if (!token) {
+      afficherMessage("Ce lien n'est pas valide.");
+    } else {
+      firebase.auth().signInAnonymously().catch(function () {
+        afficherMessage("Impossible de se connecter. Reessaie dans un instant.");
+      });
+
+      let carte = null;
+      let marqueur = null;
+
+      firebase.auth().onAuthStateChanged(function (utilisateur) {
+        if (!utilisateur) return;
+
+        const ref = firebase.database().ref("partages/" + token);
+        ref.on("value", function (snapshot) {
+          const donnees = snapshot.val();
+
+          if (!donnees) {
+            afficherMessage("Ce lien n'existe pas ou n'est plus valide.");
+            return;
+          }
+          if (donnees.actif === false) {
+            afficherMessage("Ce partage a ete desactive par la personne qui l'a envoye.");
+            return;
+          }
+          if (typeof donnees.lat !== "number" || typeof donnees.lng !== "number") {
+            afficherMessage("En attente de la premiere position...");
+            return;
+          }
+
+          elMessage.classList.add("cache");
+          elCarte.classList.remove("cache");
+
+          const nom = donnees.nom || "Cette personne";
+          elSousTitre.textContent = nom + " partage sa position en direct";
+
+          if (!carte) {
+            carte = L.map("carte").setView([donnees.lat, donnees.lng], 15);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+              attribution: "&copy; OpenStreetMap"
+            }).addTo(carte);
+            marqueur = L.marker([donnees.lat, donnees.lng]).addTo(carte).bindPopup(nom);
+          } else {
+            marqueur.setLatLng([donnees.lat, donnees.lng]);
+            carte.setView([donnees.lat, donnees.lng]);
+          }
+        }, function () {
+          afficherMessage("Impossible d'afficher la position (acces refuse).");
+        });
+      });
+    }
+  </script>
+</body>
+</html>
