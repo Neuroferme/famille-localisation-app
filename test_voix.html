@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test des voix</title>
+<style>
+  html, body { margin: 0; padding: 0; min-height: 100%; font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: #F3F7F5; }
+  #entete { background: linear-gradient(135deg, #0E6F57, #1B8F6E); color: #fff; padding: 20px; text-align: center; }
+  #entete h1 { margin: 0; font-size: 18px; }
+  #liste { padding: 16px; }
+  .voix {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .voix .nom { font-size: 15px; color: #122621; }
+  .voix button {
+    background: #1B8F6E; color: #fff; border: none; border-radius: 999px;
+    padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; flex-shrink: 0; margin-left: 10px;
+  }
+  #vide { text-align: center; color: #5B6F68; padding: 30px; }
+</style>
+</head>
+<body>
+  <div id="entete"><h1>Quelles voix sont disponibles sur ce téléphone ?</h1></div>
+  <div id="liste"><div id="vide">Recherche des voix...</div></div>
+
+  <script>
+    const phrase = "Message de Virus. Je ne suis pas rassuré, surveille mon trajet.";
+
+    function afficherVoix() {
+      const toutes = window.speechSynthesis.getVoices();
+      const fr = toutes.filter(v => v.lang.toLowerCase().startsWith("fr"));
+      const conteneur = document.getElementById("liste");
+
+      if (fr.length === 0) {
+        conteneur.innerHTML = "<div id='vide'>Aucune voix française trouvée (" + toutes.length + " voix au total, autre langue).</div>";
+        return;
+      }
+
+      conteneur.innerHTML = "";
+      fr.forEach(function (v) {
+        const ligne = document.createElement("div");
+        ligne.className = "voix";
+        const nom = document.createElement("div");
+        nom.className = "nom";
+        nom.textContent = v.name + " (" + v.lang + ")";
+        const bouton = document.createElement("button");
+        bouton.textContent = "▶ Essayer";
+        bouton.onclick = function () {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(phrase);
+          u.voice = v;
+          u.lang = v.lang;
+          window.speechSynthesis.speak(u);
+        };
+        ligne.appendChild(nom);
+        ligne.appendChild(bouton);
+        conteneur.appendChild(ligne);
+      });
+    }
+
+    window.speechSynthesis.onvoiceschanged = afficherVoix;
+    afficherVoix();
+    setTimeout(afficherVoix, 500); // certains téléphones chargent les voix en retard
+  </script>
+</body>
+</html>
