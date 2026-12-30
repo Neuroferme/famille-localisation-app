@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Message vocal</title>
+<style>
+  html, body { margin: 0; padding: 0; min-height: 100%; font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: #F3F7F5; }
+  #entete { background: linear-gradient(135deg, #0E6F57, #1B8F6E); color: #fff; padding: 20px; text-align: center; }
+  #entete h1 { margin: 0; font-size: 18px; }
+  #contenu { padding: 30px 24px; text-align: center; }
+  #texte { font-size: 18px; color: #122621; line-height: 1.5; margin-bottom: 24px; }
+  #bouton {
+    display: inline-block; background: #1B8F6E; color: #fff; border: none;
+    border-radius: 999px; padding: 16px 32px; font-size: 17px; font-weight: 600;
+    cursor: pointer;
+  }
+  #bouton:active { background: #0E6F57; }
+  #statut { margin-top: 16px; font-size: 14px; color: #5B6F68; }
+</style>
+</head>
+<body>
+  <div id="entete"><h1>Localisation familiale</h1></div>
+  <div id="contenu">
+    <div id="texte">Chargement...</div>
+    <button id="bouton" onclick="lire()">▶ Écouter le message</button>
+    <div id="statut"></div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    // Le prénom vient de l'appli ; valeur par défaut si le lien est ouvert sans paramètre.
+    const prenom = params.get("prenom") || "Un membre de la famille";
+
+    const texte = "Message de " + prenom + ". C'est par rapport à l'application de localisation familiale. "
+      + "Je ne suis pas rassuré, j'aimerais que tu surveilles mon trajet par ma position G P S, que je te donne par SMS.";
+
+    document.getElementById("texte").textContent = texte;
+
+    function lire() {
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("statut").textContent = "Ce téléphone ne peut pas lire le message à voix haute. Lis le texte ci-dessus.";
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(texte);
+      u.lang = "fr-FR";
+      u.rate = 0.95;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }
+
+    // Beaucoup de navigateurs mobiles bloquent la lecture automatique du son :
+    // on essaie quand même toute seule, et le bouton reste là au cas où ça ne marche pas.
+    window.addEventListener("load", function () {
+      setTimeout(lire, 300);
+    });
+  </script>
+</body>
+</html>
