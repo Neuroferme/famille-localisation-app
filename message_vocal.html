@@ -29,13 +29,23 @@
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    // Le prénom vient de l'appli ; valeur par défaut si le lien est ouvert sans paramètre.
+    // La phrase complète vient directement de l'appli (déjà personnalisée avec le prénom).
+    // Si le lien est ouvert sans ce paramètre (ancien lien, ou test), on reconstruit une phrase par défaut.
     const prenom = params.get("prenom") || "Un membre de la famille";
-
-    const texte = "Message de " + prenom + ". C'est par rapport à l'application de localisation familiale. "
-      + "Je ne suis pas rassuré, j'aimerais que tu surveilles mon trajet par ma position G P S, que je te donne par SMS.";
+    const texte = params.get("texte") || (
+      "Message de " + prenom + ". C'est par rapport à l'application de localisation familiale. "
+      + "Je ne suis pas rassuré, j'aimerais que tu surveilles mon trajet par ma position G P S, que je te donne par SMS."
+    );
 
     document.getElementById("texte").textContent = texte;
+
+    // Nom exact de la voix choisie après les essais sur le téléphone.
+    const NOM_VOIX_PREFEREE = "Paul";
+
+    function trouverVoixPreferee() {
+      const voix = window.speechSynthesis.getVoices();
+      return voix.find(v => v.name === NOM_VOIX_PREFEREE) || null;
+    }
 
     function lire() {
       if (!("speechSynthesis" in window)) {
@@ -43,6 +53,10 @@
         return;
       }
       const u = new SpeechSynthesisUtterance(texte);
+      const voixPreferee = trouverVoixPreferee();
+      if (voixPreferee) {
+        u.voice = voixPreferee;
+      }
       u.lang = "fr-FR";
       u.rate = 0.95;
       window.speechSynthesis.cancel();
