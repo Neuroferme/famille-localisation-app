@@ -16,6 +16,13 @@
     cursor: pointer;
   }
   #bouton:active { background: #0E6F57; }
+  #boutonPosition {
+    display: none; margin-top: 14px; background: #fff; color: #0E6F57;
+    border: 2px solid #1B8F6E; border-radius: 999px; padding: 14px 30px;
+    font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none;
+  }
+  #boutonPosition.visible { display: inline-block; }
+  #boutonPosition:active { background: #EAF4F0; }
   #statut { margin-top: 16px; font-size: 14px; color: #5B6F68; }
 </style>
 </head>
@@ -24,6 +31,8 @@
   <div id="contenu">
     <div id="texte">Chargement...</div>
     <button id="bouton" onclick="lire()">▶ Écouter le message</button>
+    <br>
+    <a id="boutonPosition" href="#">📍 Suivre la position</a>
     <div id="statut"></div>
   </div>
 
@@ -38,6 +47,16 @@
     );
 
     document.getElementById("texte").textContent = texte;
+
+    // Si le lien contient le token de partage (id), on affiche un bouton séparé pour suivre
+    // la position en direct, vers la page partage.html du même dossier. Sans ce paramètre
+    // (ancien lien, ou test), on ne montre pas le bouton.
+    const idPartage = params.get("id");
+    if (idPartage) {
+      const boutonPosition = document.getElementById("boutonPosition");
+      boutonPosition.href = "partage.html?id=" + encodeURIComponent(idPartage);
+      boutonPosition.classList.add("visible");
+    }
 
     // Nom exact de la voix choisie après les essais sur le téléphone.
     const NOM_VOIX_PREFEREE = "Paul";
