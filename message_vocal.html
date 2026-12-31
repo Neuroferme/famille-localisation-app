@@ -43,7 +43,7 @@
     const prenom = params.get("prenom") || "Un membre de la famille";
     const texte = params.get("texte") || (
       "Message de " + prenom + ". C'est par rapport à l'application Famille Localisation. "
-      + "Je ne suis pas rassuré, j'aimerais que tu surveilles mon trajet par ma position G P S, que je te donne par SMS."
+      + "Je ne suis pas rassuré, j'aimerais que tu suives mon trajet grâce au bouton juste en dessous."
     );
 
     document.getElementById("texte").textContent = texte;
@@ -82,11 +82,18 @@
       window.speechSynthesis.speak(u);
     }
 
-    // Beaucoup de navigateurs mobiles bloquent la lecture automatique du son :
-    // on essaie quand même toute seule, et le bouton reste là au cas où ça ne marche pas.
-    window.addEventListener("load", function () {
-      setTimeout(lire, 300);
-    });
+    // On lit le message tout de suite, sans attendre que toute la page ait fini de charger
+    // (images, etc.) : c'est ça qui donnait l'impression que ça mettait du temps à démarrer.
+    // Beaucoup de navigateurs mobiles bloquent quand même la lecture automatique du son :
+    // le bouton reste là au cas où ça ne marche pas tout seul.
+    lire();
+    // Les voix du téléphone se chargent parfois un peu après la page : si la première lecture
+    // est passée avant qu'elles soient prêtes, on relit une fois qu'elles arrivent.
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = function () {
+        lire();
+      };
+    }
   </script>
 </body>
 </html>
